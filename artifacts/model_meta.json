@@ -1,0 +1,9 @@
+{
+  "backbone": "resnet_se",
+  "embedding_dim": 128,
+  "loss_type": "contrastive",
+  "margin": 1.15,
+  "dropout_rate": 0.25,
+  "learning_rate": 0.001,
+  "threshold": 0.1778
+}

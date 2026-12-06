@@ -1,0 +1,25 @@
+# Python / Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets & credentials
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+*service-account*.json
+
+# OS / Editor / Logs
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

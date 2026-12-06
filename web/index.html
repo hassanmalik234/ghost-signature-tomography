@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GHOST — Forensic Signature Tomography</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <path d="M5 22C8.5 11 12 8 15 17C17 23 19.5 10 22.5 14C24.5 16.5 26 20 28 19" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="15" cy="17" r="2.2" fill="#10b981"/>
+            <path d="M4 26H28" stroke="#243248" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>GHOST <span class="brand-tag">WEB STUDIO</span></h1>
+          <p class="brand-sub">Graphometric Holistic Offline Signature Tomography</p>
+        </div>
+      </div>
+
+      <div class="status-pills" id="status-pills">
+        <span class="pill">Backbone: <strong id="pill-backbone">—</strong></span>
+        <span class="pill">ROC-AUC: <strong id="pill-auc">—</strong></span>
+        <span class="pill">EER: <strong id="pill-eer">—</strong></span>
+        <span class="pill pill-accent">τ: <strong id="pill-tau">—</strong></span>
+      </div>
+    </div>
+
+    <nav class="tab-nav" role="tablist" aria-label="GHOST Studio Modules">
+      <button class="tab-btn active" data-tab="verify" role="tab" aria-selected="true">1. Verification Studio</button>
+      <button class="tab-btn" data-tab="vault" role="tab" aria-selected="false">2. Signer Vault (1:N)</button>
+      <button class="tab-btn" data-tab="latent" role="tab" aria-selected="false">3. Latent Manifold &amp; Calibration</button>
+      <button class="tab-btn" data-tab="inspect" role="tab" aria-selected="false">4. Architecture &amp; CNN Inspector</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: VERIFICATION STUDIO -->
+    <section id="tab-verify" class="tab-panel active">
+      <div class="pad-grid">
+        <article class="card">
+          <div class="card-header">
+            <h2>Reference Signature <span class="muted">(Known Authentic)</span></h2>
+            <div class="inline-controls">
+              <select id="verify-vault-select" aria-label="Vault Signer"></select>
+              <button class="btn btn-sm" id="btn-load-vault-ref">Load Vault Sample</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-ref" width="520" height="230"></canvas>
+            <span class="canvas-hint">Sign freely with mouse, touch, or stylus</span>
+          </div>
+          <div class="card-actions">
+            <label class="btn btn-sm file-btn">
+              Upload Image
+              <input type="file" id="file-ref" accept="image/*" hidden />
+            </label>
+            <div class="btn-group">
+              <button class="btn btn-sm" id="btn-ref-undo">Undo</button>
+              <button class="btn btn-sm" id="btn-ref-clear">Clear</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Questioned / Probe Signature</h2>
+            <div class="inline-controls">
+              <button class="btn btn-sm" id="btn-demo-genuine">Test Genuine Sample</button>
+              <button class="btn btn-sm btn-warn-outline" id="btn-demo-forgery">Test Skilled Forgery</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-probe" width="520" height="230"></canvas>
+            <span class="canvas-hint">Draw or load questioned signature to verify</span>
+          </div>
+          <div class="card-actions">
+            <label class="btn btn-sm file-btn">
+              Upload Image
+              <input type="file" id="file-probe" accept="image/*" hidden />
+            </label>
+            <div class="btn-group">
+              <button class="btn btn-sm" id="btn-probe-undo">Undo</button>
+              <button class="btn btn-sm" id="btn-probe-clear">Clear</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="action-bar card">
+        <button class="btn btn-primary" id="btn-run-verify">
+          <span class="spinner hidden" id="verify-spinner"></span>
+          <span>Run Siamese Forensic Verification</span>
+        </button>
+        <div class="mode-select">
+          <label for="select-cam-mode">Attribution Mode:</label>
+          <select id="select-cam-mode">
+            <option value="divergence">Grad-CAM: Divergence (Forgery Focus)</option>
+            <option value="similarity">Grad-CAM: Similarity (Match Anchors)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card" id="kpi-verdict-card">
+          <span class="kpi-label">Forensic Verdict</span>
+          <span class="kpi-value" id="kpi-verdict">READY</span>
+          <span class="kpi-sub" id="kpi-verdict-sub">Draw or load a signature pair</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Authenticity Confidence</span>
+          <span class="kpi-value" id="kpi-conf">—</span>
+          <span class="kpi-sub" id="kpi-conf-sub">Calibrated logistic probability</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Embedding Distance (L2)</span>
+          <span class="kpi-value" id="kpi-dist">—</span>
+          <span class="kpi-sub" id="kpi-dist-sub">Unit hypersphere metric</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Decision Threshold (τ)</span>
+          <span class="kpi-value" id="kpi-thresh">—</span>
+          <span class="kpi-sub" id="kpi-thresh-sub">Calibrated at EER</span>
+        </div>
+      </div>
+
+      <div class="tomography-grid">
+        <article class="card viz-card">
+          <h3>Reference Grad-CAM</h3>
+          <div class="img-box">
+            <img id="img-cam-ref" alt="Reference Siamese Grad-CAM" />
+          </div>
+          <p class="viz-caption">Spatial stroke sensitivity on reference anchor</p>
+        </article>
+
+        <article class="card viz-card">
+          <h3>Probe Grad-CAM</h3>
+          <div class="img-box">
+            <img id="img-cam-probe" alt="Probe Siamese Grad-CAM" />
+          </div>
+          <p class="viz-caption">Spatial stroke sensitivity on questioned sample</p>
+        </article>
+
+        <article class="card viz-card">
+          <h3>Ink Alignment Overlay</h3>
+          <div class="img-box">
+            <img id="img-ink-overlay" alt="Aligned Ink Difference Overlay" />
+          </div>
+          <div class="legend-badges">
+            <span class="badge badge-cyan">Cyan = Match</span>
+            <span class="badge badge-amber">Amber = Ref Only</span>
+            <span class="badge badge-red">Red = Probe Only</span>
+          </div>
+        </article>
+
+        <article class="card viz-card">
+          <h3>Graphometric Telemetry</h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Descriptor</th>
+                  <th>Reference</th>
+                  <th>Probe</th>
+                </tr>
+              </thead>
+              <tbody id="telemetry-tbody">
+                <tr><td>Ink Density</td><td>—</td><td>—</td></tr>
+                <tr><td>Aspect Ratio (W/H)</td><td>—</td><td>—</td></tr>
+                <tr><td>Dominant Slant</td><td>—</td><td>—</td></tr>
+                <tr><td>Stroke Components</td><td>—</td><td>—</td></tr>
+                <tr><td>Hu Shape Delta</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIGNER VAULT (1:N) -->
+    <section id="tab-vault" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Enrolled Biometric Signer Vault</h2>
+          <span class="muted" id="vault-count-label">0 enrolled signers</span>
+        </div>
+        <div class="signer-gallery" id="signer-gallery"></div>
+      </div>
+
+      <div class="vault-split">
+        <article class="card">
+          <div class="card-header">
+            <h2>1:N Open-Set Identification Probe</h2>
+            <button class="btn btn-sm" id="btn-id-demo-forgery">Load Demo Forgery</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-identify" width="500" height="200"></canvas>
+            <span class="canvas-hint">Draw an unknown signature to rank against all enrolled signers</span>
+          </div>
+          <div class="card-actions">
+            <label class="btn btn-sm file-btn">
+              Upload Image
+              <input type="file" id="file-identify" accept="image/*" hidden />
+            </label>
+            <div class="btn-group">
+              <button class="btn btn-sm" id="btn-id-undo">Undo</button>
+              <button class="btn btn-sm" id="btn-id-clear">Clear</button>
+              <button class="btn btn-primary btn-sm" id="btn-run-identify">Identify Against Vault</button>
+            </div>
+          </div>
+          <div class="table-scroll mt-12">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Signer</th>
+                  <th>Min L2</th>
+                  <th>Mean L2</th>
+                  <th>Confidence</th>
+                  <th>Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="identify-tbody">
+                <tr><td colspan="6" class="muted center">Run identification to rank enrolled signers.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Enroll New Signer</h2>
+            <span class="muted">1–6 reference samples</span>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="enroll-name">Display Name</label>
+              <input type="text" id="enroll-name" placeholder="e.g., Nadia Khan" maxlength="64" />
+            </div>
+            <div class="field">
+              <label for="enroll-note">Role / Note</label>
+              <input type="text" id="enroll-note" placeholder="e.g., Chief Compliance Officer" maxlength="100" />
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-enroll" width="500" height="180"></canvas>
+            <span class="canvas-hint">Draw a sample and click "Add Sample to Tray"</span>
+          </div>
+          <div class="card-actions">
+            <label class="btn btn-sm file-btn">
+              Upload Sample
+              <input type="file" id="file-enroll" accept="image/*" hidden />
+            </label>
+            <div class="btn-group">
+              <button class="btn btn-sm" id="btn-enroll-undo">Undo</button>
+              <button class="btn btn-sm" id="btn-enroll-clear">Clear</button>
+              <button class="btn btn-sm" id="btn-add-sample">Add Sample to Tray</button>
+            </div>
+          </div>
+          <div class="sample-tray" id="enroll-tray">
+            <span class="muted">No samples queued yet (draw or upload above).</span>
+          </div>
+          <div class="mt-12">
+            <button class="btn btn-primary full-width" id="btn-enroll-submit">Enroll Signer into Biometric Vault</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 3: LATENT MANIFOLD & CALIBRATION -->
+    <section id="tab-latent" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Active Threshold (τ)</span>
+          <span class="kpi-value" id="latent-tau">—</span>
+          <span class="kpi-sub">Euclidean hypersphere cutoff</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Validation Accuracy</span>
+          <span class="kpi-value text-genuine" id="latent-acc">—</span>
+          <span class="kpi-sub" id="latent-f1">Unseen signer pairs</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">FAR (False Accept)</span>
+          <span class="kpi-value text-forged" id="latent-far">—</span>
+          <span class="kpi-sub" id="latent-fp">Forgeries accepted</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">FRR (False Reject)</span>
+          <span class="kpi-value text-warn" id="latent-frr">—</span>
+          <span class="kpi-sub" id="latent-fn">Genuine rejected</span>
+        </div>
+      </div>
+
+      <div class="card slider-card">
+        <div class="slider-header">
+          <div>
+            <h2>Interactive Decision Boundary Calibration</h2>
+            <p class="muted">Adjust threshold τ to balance False Acceptance Rate vs False Rejection Rate</p>
+          </div>
+          <div class="inline-controls">
+            <span class="tau-readout" id="slider-tau-label">τ = 0.178</span>
+            <button class="btn btn-primary btn-sm" id="btn-apply-tau">Apply Threshold to Verifier</button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <span class="muted">Strict (Low FAR)</span>
+          <input type="range" id="tau-slider" min="5" max="160" value="18" step="1" />
+          <span class="muted">Permissive (Low FRR)</span>
+        </div>
+      </div>
+
+      <div class="plots-grid">
+        <article class="card plot-card">
+          <h3>Latent Embedding Manifold (2D PCA of 128-D Unit Sphere)</h3>
+          <canvas id="plot-pca" class="chart-canvas"></canvas>
+        </article>
+        <article class="card plot-card">
+          <h3>Pairwise Distance Distribution (Genuine vs Skilled vs Random)</h3>
+          <canvas id="plot-dist" class="chart-canvas"></canvas>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4: ARCHITECTURE & CNN INSPECTOR -->
+    <section id="tab-inspect" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Validation ROC-AUC</span>
+          <span class="kpi-value text-genuine" id="inspect-auc">—</span>
+          <span class="kpi-sub" id="inspect-auc-sub">Unseen signer generalization</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Equal Error Rate (EER)</span>
+          <span class="kpi-value text-warn" id="inspect-eer">—</span>
+          <span class="kpi-sub" id="inspect-eer-sub">FAR = FRR crossing point</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Encoder Parameters</span>
+          <span class="kpi-value" id="inspect-params">—</span>
+          <span class="kpi-sub" id="inspect-layers-sub">Weight-tied Siamese branch</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Active Backbone</span>
+          <span class="kpi-value" id="inspect-backbone">—</span>
+          <span class="kpi-sub" id="inspect-loss-sub">Metric loss &amp; dimension</span>
+        </div>
+      </div>
+
+      <div class="plots-grid-3">
+        <article class="card plot-card">
+          <h3>ROC Curve (Unseen Signers)</h3>
+          <canvas id="plot-roc" class="chart-canvas"></canvas>
+        </article>
+        <article class="card plot-card">
+          <h3>Confusion Matrix</h3>
+          <canvas id="plot-cm" class="chart-canvas"></canvas>
+        </article>
+        <article class="card plot-card">
+          <h3>Training Convergence</h3>
+          <canvas id="plot-history" class="chart-canvas"></canvas>
+        </article>
+      </div>
+
+      <div class="inspect-bottom-grid">
+        <article class="card">
+          <div class="card-header">
+            <h2>Shared Encoder Layer Topology</h2>
+          </div>
+          <div class="table-scroll table-tall">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Layer Name</th>
+                  <th>Type</th>
+                  <th>Output Shape</th>
+                  <th>Params</th>
+                </tr>
+              </thead>
+              <tbody id="layers-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Internal CNN Feature Map Inspector (Top-12 Filters)</h2>
+            <div class="inline-controls">
+              <select id="fmap-signer-select" aria-label="Feature map signer"></select>
+              <select id="fmap-layer-select" aria-label="Feature map layer"></select>
+              <button class="btn btn-primary btn-sm" id="btn-inspect-fmaps">Inspect</button>
+            </div>
+          </div>
+          <div class="fmap-input-row">
+            <img id="fmap-input-preview" alt="Normalized signature input" />
+            <div>
+              <strong id="fmap-meta-title">Select a signer and CNN layer</strong>
+              <p class="muted" id="fmap-meta-sub">Filters are ranked by spatial activation energy</p>
+            </div>
+          </div>
+          <div class="fmap-grid" id="fmap-grid"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

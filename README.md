@@ -1,0 +1,132 @@
+# GHOST — Graphometric Holistic Offline Signature Tomography
+
+**GHOST** is an offline biometric signature verification and forgery-forensics application built with **TensorFlow / Keras**, available as both a **FastAPI + HTML5 Canvas Web Studio** (shareable via Hugging Face Spaces or Render) and a **PySide6 Desktop Application**.
+
+It pairs a weight-tied **Siamese Convolutional Neural Network** (with Squeeze-and-Excitation residual attention and unit-hypersphere Contrastive / Cosine-Margin metric learning) with **Siamese Grad-CAM** stroke attribution and physical **Graphometric Telemetry**.
+
+---
+
+## Key Capabilities
+
+1. **Verification Studio**
+   - Interactive velocity-sensitive freehand drawing pads for Reference and Questioned signatures, alongside image upload (`.png`, `.jpg`, `.bmp`, `.tif`) and Biometric Signer Vault presets.
+   - Automatic Otsu background suppression, tight ink cropping, aspect-preserving normalization (`96 × 144`), and center alignment.
+   - **Siamese Grad-CAM Explainability**: computes spatial gradient attribution wrt pairwise Euclidean divergence (*Forgery Focus*) or cosine similarity (*Match Anchors*), plus an RGB aligned ink-difference overlay.
+   - **Graphometric Telemetry**: compares ink density, bounding aspect ratio, Sobel stroke slant angle, connected components, and Hu invariant moment distance.
+
+2. **Biometric Signer Vault & 1:N Identification**
+   - Enroll new signers via live canvas capture or uploaded samples into a persistent local vault ([vault/](vault/)).
+   - Identify unknown signatures against all enrolled signers ranked by nearest embedding distance and calibrated logistic confidence.
+
+3. **Latent Embedding Manifold & Threshold Calibration**
+   - 2D PCA projection of the 128-D L2-normalized embedding hypersphere showing enrolled signer clusters and live verified pairs.
+   - Interactive decision threshold slider (`τ`) dynamically updating **FAR**, **FRR**, **Accuracy**, and **F1** across Genuine, Skilled Forgery, and Random Forgery distributions.
+
+4. **Architecture, ROC Evaluation & CNN Inspector**
+   - Layer-by-layer encoder topology and parameter breakdown, ROC curve, confusion matrix, training convergence history, and an interactive **Top-12 CNN Feature Map Inspector**.
+   - Full interactive training lab is also available in the PySide6 desktop app ([main.py](main.py)).
+
+---
+
+## Project Structure
+
+```text
+ANN_DL PROJECT/
+├── web_app.py               # FastAPI web server & REST API for GHOST Web Studio
+├── main.py                  # PySide6 desktop GUI entry point
+├── train_baseline.py        # CLI training, EER calibration & artifact generator
+├── run_web.bat              # Windows one-click Web Studio launcher
+├── run_ghost.bat            # Windows one-click Desktop GUI launcher
+├── Dockerfile               # Container spec for Hugging Face Spaces / Render
+├── render.yaml              # Render.com Docker Blueprint
+├── requirements.txt         # Full dependencies (Desktop + Web)
+├── requirements-web.txt     # Lightweight headless dependencies for cloud deploy
+├── web/
+│   ├── index.html           # GHOST Web Studio SPA
+│   ├── styles.css           # Dark-slate forensic theme
+│   └── app.js               # HTML5 Pointer drawing pads & high-DPI Canvas charts
+├── ghost/
+│   ├── config.py            # Paths, tensor geometry, ModelConfig
+│   ├── preprocess.py        # Otsu ink segmentation, normalization, graphometrics
+│   ├── synth.py             # Parametric Bezier + tremor skilled-forgery synthesizer
+│   ├── model.py             # Siamese ResNet-SE / SigNet CNN, losses, Siamese Grad-CAM
+│   ├── metrics.py           # ROC-AUC, EER, FAR/FRR, logistic confidence
+│   ├── vault.py             # Persistent biometric signer vault & 1:N identification
+│   ├── trainer.py           # Signer-disjoint split, training pipeline & artifact I/O
+│   └── ui/                  # PySide6 dark-slate forensic desktop UI
+├── tests/
+│   ├── test_pipeline.py     # End-to-end ML pipeline & offscreen GUI verification
+│   └── test_web_api.py      # FastAPI REST API & inference verification
+├── artifacts/               # Pretrained weights, metadata, history & eval cache
+└── vault/                   # Enrolled signer templates & demo forgery probes
+```
+
+---
+
+## Quick Start
+
+### 1. Launch the Web Studio (Recommended for Browser / Sharing)
+
+Double-click [run_web.bat](run_web.bat), or start Uvicorn from the terminal:
+
+```powershell
+python -m uvicorn web_app:app --host 127.0.0.1 --port 7860
+```
+
+Then open `http://127.0.0.1:7860` in your browser (desktop or mobile).
+
+### 2. Launch the Desktop Application
+
+Double-click [run_ghost.bat](run_ghost.bat), or run:
+
+```powershell
+python main.py
+```
+
+### 3. Retrain the Baseline Model (Optional CLI)
+
+```powershell
+python train_baseline.py --backbone resnet_se --epochs 12 --signers 56 --pairs 24
+```
+
+### 4. Run Automated Verification Tests
+
+```powershell
+python -m tests.test_pipeline
+python -m tests.test_web_api
+```
+
+---
+
+## Sharing & Free Cloud Deployment
+
+Because [web_app.py](web_app.py) is packaged with [Dockerfile](Dockerfile) and [requirements-web.txt](requirements-web.txt) (no Qt/GUI dependencies), you can share a live public URL for free:
+
+### Option A: Hugging Face Spaces (Free, Docker SDK)
+
+1. Go to [https://huggingface.co/new-space](https://huggingface.co/new-space).
+2. Choose a Space name (e.g., `ghost-signature-tomography`) and select **Docker** as the Space SDK (**Blank** template).
+3. Push this repository (or upload/connect via GitHub) so `Dockerfile`, `web_app.py`, `web/`, `ghost/`, `artifacts/`, `vault/`, and `requirements-web.txt` are at the Space root.
+4. Hugging Face Spaces automatically builds [Dockerfile](Dockerfile) on port `7860` and gives you a shareable public URL (`https://huggingface.co/spaces/<your-username>/<space-name>`).
+
+### Option B: Render.com (Free Docker Web Service)
+
+1. Go to [https://dashboard.render.com](https://dashboard.render.com) and select **New → Blueprint** (or **New → Web Service**).
+2. Connect your GitHub repository — Render automatically detects [render.yaml](render.yaml) and [Dockerfile](Dockerfile) and exposes `/api/health` for health checks.
+
+---
+
+## Web REST API Overview
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Model backbone, ROC-AUC, EER, active `τ`, vault count |
+| `GET` | `/api/vault` | List enrolled signers and thumbnails |
+| `GET` | `/api/vault/{signer_id}/sample/{kind}` | Fetch `reference`, `genuine`, or `forgery` sample |
+| `POST` | `/api/verify` | Run Siamese verification, Grad-CAM, ink overlay, graphometrics |
+| `POST` | `/api/vault/identify` | 1:N open-set identification against all enrolled signers |
+| `POST` | `/api/vault/enroll` | Enroll a new signer (1–6 signature samples) |
+| `DELETE` | `/api/vault/{signer_id}` | Remove an enrolled signer |
+| `POST` | `/api/threshold` | Update active decision boundary `τ` |
+| `GET` | `/api/analytics` | ROC curve, confusion matrix, PCA manifold, distributions, layer table |
+| `GET` | `/api/feature-maps` | Extract Top-12 CNN filter activations for a signer & layer |
