@@ -19,6 +19,7 @@ credentials*.json
 *service-account*.json
 
 # OS / Editor / Logs
+.vscode/
 .DS_Store
 Thumbs.db
 *.log

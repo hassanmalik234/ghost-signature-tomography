@@ -7,15 +7,12 @@ import binascii
 import io
 import os
 import threading
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
-
 import matplotlib
-
-matplotlib.use("Agg")
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
@@ -30,6 +27,9 @@ from ghost.model import compute_siamese_gradcam, extract_feature_maps
 from ghost.preprocess import compute_ink_overlay, extract_graphometrics, normalize_signature
 from ghost.trainer import load_saved_artifacts
 from ghost.vault import EnrolledSigner, SignerVault
+
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+matplotlib.use("Agg")
 
 WEB_DIR = PROJECT_ROOT / "web"
 INSPECTABLE_LAYER_NAMES = (
@@ -136,7 +136,7 @@ def decode_image_data_url(data_url: str) -> np.ndarray:
         raise HTTPException(status_code=400, detail=f"Invalid base64 image data: {exc}") from exc
 
     try:
-        img = Image.open(io.BytesIO(raw_bytes))
+        img: Image.Image = Image.open(io.BytesIO(raw_bytes))
         if img.mode == "P":
             img = img.convert("RGBA")
         if img.mode in ("RGBA", "LA"):
@@ -175,7 +175,7 @@ def render_gradcam_overlay(
     """Blend normalized ink strokes with a thermal/cyan Siamese Grad-CAM attribution heatmap."""
     cmap_name = "inferno" if mode == "divergence" else "viridis"
     cmap = matplotlib.colormaps[cmap_name]
-    heat_rgba = cmap(np.clip(cam_norm, 0.0, 1.0))
+    heat_rgba = np.asarray(cmap(np.clip(cam_norm, 0.0, 1.0)), dtype=np.float32)
     heat_rgb = heat_rgba[..., :3] * 255.0
 
     ink = np.clip(ink_norm, 0.0, 1.0)[..., None]
@@ -198,7 +198,7 @@ def render_feature_map_png(channel_2d: np.ndarray) -> str:
     else:
         norm = np.zeros_like(arr)
 
-    rgba = matplotlib.colormaps["magma"](np.clip(norm, 0.0, 1.0))
+    rgba = np.asarray(matplotlib.colormaps["magma"](np.clip(norm, 0.0, 1.0)), dtype=np.float32)
     rgb = (rgba[..., :3] * 255.0).astype(np.uint8)
     pil_img = Image.fromarray(rgb, mode="RGB").resize(
         (IMG_WIDTH, IMG_HEIGHT), resample=Image.Resampling.BILINEAR
@@ -221,7 +221,7 @@ def _serialize_signer(signer: EnrolledSigner) -> Dict[str, Any]:
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     global _state
     _state = GhostWebState(vault_dir=VAULT_DIR)
     yield
@@ -565,7 +565,7 @@ def api_analytics(threshold: Optional[float] = Query(default=None)) -> Dict[str,
     inspectable_layers = [
         name
         for name in INSPECTABLE_LAYER_NAMES
-        if any(l.name == name for l in state.encoder.layers)
+        if any(layer.name == name for layer in state.encoder.layers)
     ]
 
     return {
