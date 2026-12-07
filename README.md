@@ -32,6 +32,8 @@ It pairs a weight-tied **Siamese Convolutional Neural Network** (with Squeeze-an
 
 ```text
 ANN_DL PROJECT/
+├── ghost_complete_standalone.py # Single-file self-contained executable ML + CLI suite
+├── GHOST_ANN_DL_Presentation.pptx # 13-slide widescreen project presentation with figures
 ├── web_app.py               # FastAPI web server & REST API for GHOST Web Studio
 ├── main.py                  # PySide6 desktop GUI entry point
 ├── train_baseline.py        # CLI training, EER calibration & artifact generator
@@ -89,12 +91,26 @@ python main.py
 python train_baseline.py --backbone resnet_se --epochs 12 --signers 56 --pairs 24
 ```
 
-### 4. Run Automated Verification Tests
+### 4. Run Standalone All-in-One Script (`ghost_complete_standalone.py`)
+
+Execute the entire ANN/DL pipeline from a single self-contained file ([ghost_complete_standalone.py](ghost_complete_standalone.py)):
+
+```powershell
+python ghost_complete_standalone.py --mode demo
+python ghost_complete_standalone.py --mode train --backbone resnet_se --epochs 8
+python ghost_complete_standalone.py --mode test
+```
+
+### 5. Run Automated Verification Tests
 
 ```powershell
 python -m tests.test_pipeline
 python -m tests.test_web_api
 ```
+
+### 6. Project Presentation
+
+- Open [GHOST_ANN_DL_Presentation.pptx](GHOST_ANN_DL_Presentation.pptx) for the 13-slide widescreen presentation covering the problem, Siamese ResNet-SE architecture, Siamese Grad-CAM XAI, graphometric telemetry, unseen-signer results, and speaker notes.
 
 ---
 
