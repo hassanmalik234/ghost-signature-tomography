@@ -34,6 +34,7 @@ It pairs a weight-tied **Siamese Convolutional Neural Network** (with Squeeze-an
 ANN_DL PROJECT/
 ├── ghost_complete_standalone.py # Single-file self-contained executable ML + CLI suite
 ├── GHOST_ANN_DL_Presentation.pptx # 13-slide widescreen project presentation with figures
+├── GHOST_Viva_Preparation_Guide.docx # Bullet-point Viva guide & Top 25 Q&As
 ├── web_app.py               # FastAPI web server & REST API for GHOST Web Studio
 ├── main.py                  # PySide6 desktop GUI entry point
 ├── train_baseline.py        # CLI training, EER calibration & artifact generator
@@ -108,9 +109,10 @@ python -m tests.test_pipeline
 python -m tests.test_web_api
 ```
 
-### 6. Project Presentation
+### 6. Project Presentation & Viva Guide
 
 - Open [GHOST_ANN_DL_Presentation.pptx](GHOST_ANN_DL_Presentation.pptx) for the 13-slide widescreen presentation covering the problem, Siamese ResNet-SE architecture, Siamese Grad-CAM XAI, graphometric telemetry, unseen-signer results, and speaker notes.
+- Open [GHOST_Viva_Preparation_Guide.docx](GHOST_Viva_Preparation_Guide.docx) for bullet-point revision of training, all 8 epochs, formulas, live demo script, and Top 25 lecturer viva Q&As.
 
 ---
 
