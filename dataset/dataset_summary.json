@@ -1,0 +1,110 @@
+{
+  "project": "GHOST \u2014 Graphometric Holistic Offline Signature Tomography",
+  "generator_seed": 42,
+  "image_shape": [
+    96,
+    144,
+    1
+  ],
+  "synthetic_dataset": {
+    "total_signers": 48,
+    "total_unique_images": 864,
+    "genuine_per_signer": 10,
+    "skilled_forgery_per_signer": 8,
+    "total_pairs": 960,
+    "train_split": {
+      "num_signers": 37,
+      "signer_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        18,
+        19,
+        21,
+        22,
+        23,
+        25,
+        26,
+        27,
+        29,
+        31,
+        32,
+        33,
+        35,
+        36,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        46
+      ],
+      "num_pairs": 740,
+      "genuine_pairs": 370,
+      "skilled_forgery_pairs": 224,
+      "random_forgery_pairs": 146
+    },
+    "val_split_unseen_signers": {
+      "num_signers": 11,
+      "signer_ids": [
+        5,
+        17,
+        20,
+        24,
+        28,
+        30,
+        34,
+        37,
+        44,
+        45,
+        47
+      ],
+      "num_pairs": 220,
+      "genuine_pairs": 110,
+      "skilled_forgery_pairs": 76,
+      "random_forgery_pairs": 34
+    }
+  },
+  "vault_dataset": {
+    "num_signers": 5,
+    "total_images": 25,
+    "signers": [
+      "ayesha_tariq",
+      "bilal_mahmood",
+      "dr_sana_farooq",
+      "hamza_qureshi",
+      "zainab_raza"
+    ]
+  },
+  "files": {
+    "ghost_dataset_complete.npz": {
+      "size_mb": 7.128,
+      "description": "Compressed NumPy archive with train/val pair tensors, labels, signer IDs, and vault tensors"
+    },
+    "ghost_dataset_pairs.csv": {
+      "size_mb": 0.076,
+      "rows": 960,
+      "description": "All 960 train/val pairs with graphometric telemetry and baseline validation L2 distances"
+    },
+    "ghost_dataset_images.zip": {
+      "size_mb": 2.235,
+      "total_pngs": 889,
+      "description": "All 864 synthetic base PNGs (train/ and val/ by signer) plus 25 vault PNGs"
+    }
+  },
+  "python_load_example": "import numpy as np; d = np.load('dataset/ghost_dataset_complete.npz'); X1_tr, X2_tr, y_tr = d['train_x1'], d['train_x2'], d['train_y']"
+}

@@ -61,6 +61,7 @@ ANN_DL PROJECT/
 │   ├── test_pipeline.py     # End-to-end ML pipeline & offscreen GUI verification
 │   └── test_web_api.py      # FastAPI REST API & inference verification
 ├── artifacts/               # Pretrained weights, metadata, history & eval cache
+├── dataset/                 # Exported complete ML dataset (NPZ, CSV, PNG zip, JSON)
 └── vault/                   # Enrolled signer templates & demo forgery probes
 ```
 
@@ -113,6 +114,14 @@ python -m tests.test_web_api
 
 - Open [GHOST_ANN_DL_Presentation.pptx](GHOST_ANN_DL_Presentation.pptx) for the 13-slide widescreen presentation covering the problem, Siamese ResNet-SE architecture, Siamese Grad-CAM XAI, graphometric telemetry, unseen-signer results, and speaker notes.
 - Open [GHOST_Viva_Preparation_Guide.docx](GHOST_Viva_Preparation_Guide.docx) for bullet-point revision of training, all 8 epochs, formulas, live demo script, and Top 25 lecturer viva Q&As.
+
+### 7. Complete Exported Dataset (`dataset/`)
+
+All exact training (`740` pairs / `37` signers), unseen-signer validation (`220` pairs / `11` signers), and biometric vault (`25` images / `5` signers) data are exported in [dataset/](dataset/):
+- [ghost_dataset_complete.npz](dataset/ghost_dataset_complete.npz) — Compressed NumPy archive (`train_x1`, `train_x2`, `train_y`, `val_x1`, `val_x2`, `val_y`, `vault_images`)
+- [ghost_dataset_pairs.csv](dataset/ghost_dataset_pairs.csv) — Excel/pandas-ready table of all `960` pairs with graphometric descriptors & validation L2 distances
+- [ghost_dataset_images.zip](dataset/ghost_dataset_images.zip) — Portable ZIP of all `889` PNG signature images (`864` synthetic train/val + `25` vault)
+- [dataset_summary.json](dataset/dataset_summary.json) — Machine-readable split counts & loader example
 
 ---
 
