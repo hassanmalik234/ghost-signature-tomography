@@ -149,7 +149,8 @@ def main() -> int:
             commit_message=f"Deploy GHOST Web Studio ({args.sdk})",
         )
         hf_space_url = f"https://huggingface.co/spaces/{repo_id}"
-        direct_url = f"https://{username.lower()}-{args.space_name.lower()}.hf.space"
+        suffix = "static.hf.space" if args.sdk == "static" else "hf.space"
+        direct_url = f"https://{username.lower()}-{args.space_name.lower()}.{suffix}"
         print("\n[GHOST Deploy] Upload complete!")
         print(f"  Space Page : {hf_space_url}")
         print(f"  Direct App : {direct_url}")

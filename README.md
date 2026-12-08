@@ -138,7 +138,7 @@ All exact training (`740` pairs / `37` signers), unseen-signer validation (`220`
 Both live links run the exact trained **ResNet-SE Siamese neural network (`176,475` params)**, **Siamese Grad-CAM**, **Otsu preprocessing**, **Graphometrics**, and **1:N Signer Vault** directly inside your browser:
 
 - **Hugging Face Space (Live):** https://huggingface.co/spaces/hassan-malik-59610/ghost-signature-tomography
-- **Hugging Face Direct Web App:** https://hassan-malik-59610-ghost-signature-tomography.hf.space
+- **Hugging Face Direct Web App:** https://hassan-malik-59610-ghost-signature-tomography.static.hf.space
 - **GitHub Pages (Live from `docs/`):** https://hassanmalik234.github.io/ghost-signature-tomography/
 
 ---
