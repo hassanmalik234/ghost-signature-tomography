@@ -1,0 +1,328 @@
+{
+  "stem_w": {
+    "offset": 0,
+    "length": 2000,
+    "shape": [
+      20,
+      5,
+      5,
+      1
+    ],
+    "dtype": "float32"
+  },
+  "stem_b": {
+    "offset": 2000,
+    "length": 80,
+    "shape": [
+      20
+    ],
+    "dtype": "float32"
+  },
+  "b1_c1_w": {
+    "offset": 2080,
+    "length": 20160,
+    "shape": [
+      28,
+      3,
+      3,
+      20
+    ],
+    "dtype": "float32"
+  },
+  "b1_c1_b": {
+    "offset": 22240,
+    "length": 112,
+    "shape": [
+      28
+    ],
+    "dtype": "float32"
+  },
+  "b1_c2_w": {
+    "offset": 22352,
+    "length": 28224,
+    "shape": [
+      28,
+      3,
+      3,
+      28
+    ],
+    "dtype": "float32"
+  },
+  "b1_c2_b": {
+    "offset": 50576,
+    "length": 112,
+    "shape": [
+      28
+    ],
+    "dtype": "float32"
+  },
+  "b1_proj_w": {
+    "offset": 50688,
+    "length": 2240,
+    "shape": [
+      28,
+      1,
+      1,
+      20
+    ],
+    "dtype": "float32"
+  },
+  "b1_proj_b": {
+    "offset": 52928,
+    "length": 112,
+    "shape": [
+      28
+    ],
+    "dtype": "float32"
+  },
+  "b1_se1_w": {
+    "offset": 53040,
+    "length": 448,
+    "shape": [
+      4,
+      28
+    ],
+    "dtype": "float32"
+  },
+  "b1_se1_b": {
+    "offset": 53488,
+    "length": 16,
+    "shape": [
+      4
+    ],
+    "dtype": "float32"
+  },
+  "b1_se2_w": {
+    "offset": 53504,
+    "length": 448,
+    "shape": [
+      28,
+      4
+    ],
+    "dtype": "float32"
+  },
+  "b1_se2_b": {
+    "offset": 53952,
+    "length": 112,
+    "shape": [
+      28
+    ],
+    "dtype": "float32"
+  },
+  "b2_c1_w": {
+    "offset": 54064,
+    "length": 48384,
+    "shape": [
+      48,
+      3,
+      3,
+      28
+    ],
+    "dtype": "float32"
+  },
+  "b2_c1_b": {
+    "offset": 102448,
+    "length": 192,
+    "shape": [
+      48
+    ],
+    "dtype": "float32"
+  },
+  "b2_c2_w": {
+    "offset": 102640,
+    "length": 82944,
+    "shape": [
+      48,
+      3,
+      3,
+      48
+    ],
+    "dtype": "float32"
+  },
+  "b2_c2_b": {
+    "offset": 185584,
+    "length": 192,
+    "shape": [
+      48
+    ],
+    "dtype": "float32"
+  },
+  "b2_proj_w": {
+    "offset": 185776,
+    "length": 5376,
+    "shape": [
+      48,
+      1,
+      1,
+      28
+    ],
+    "dtype": "float32"
+  },
+  "b2_proj_b": {
+    "offset": 191152,
+    "length": 192,
+    "shape": [
+      48
+    ],
+    "dtype": "float32"
+  },
+  "b2_se1_w": {
+    "offset": 191344,
+    "length": 1152,
+    "shape": [
+      6,
+      48
+    ],
+    "dtype": "float32"
+  },
+  "b2_se1_b": {
+    "offset": 192496,
+    "length": 24,
+    "shape": [
+      6
+    ],
+    "dtype": "float32"
+  },
+  "b2_se2_w": {
+    "offset": 192520,
+    "length": 1152,
+    "shape": [
+      48,
+      6
+    ],
+    "dtype": "float32"
+  },
+  "b2_se2_b": {
+    "offset": 193672,
+    "length": 192,
+    "shape": [
+      48
+    ],
+    "dtype": "float32"
+  },
+  "b3_c1_w": {
+    "offset": 193864,
+    "length": 124416,
+    "shape": [
+      72,
+      3,
+      3,
+      48
+    ],
+    "dtype": "float32"
+  },
+  "b3_c1_b": {
+    "offset": 318280,
+    "length": 288,
+    "shape": [
+      72
+    ],
+    "dtype": "float32"
+  },
+  "b3_c2_w": {
+    "offset": 318568,
+    "length": 186624,
+    "shape": [
+      72,
+      3,
+      3,
+      72
+    ],
+    "dtype": "float32"
+  },
+  "b3_c2_b": {
+    "offset": 505192,
+    "length": 288,
+    "shape": [
+      72
+    ],
+    "dtype": "float32"
+  },
+  "b3_proj_w": {
+    "offset": 505480,
+    "length": 13824,
+    "shape": [
+      72,
+      1,
+      1,
+      48
+    ],
+    "dtype": "float32"
+  },
+  "b3_proj_b": {
+    "offset": 519304,
+    "length": 288,
+    "shape": [
+      72
+    ],
+    "dtype": "float32"
+  },
+  "b3_se1_w": {
+    "offset": 519592,
+    "length": 2592,
+    "shape": [
+      9,
+      72
+    ],
+    "dtype": "float32"
+  },
+  "b3_se1_b": {
+    "offset": 522184,
+    "length": 36,
+    "shape": [
+      9
+    ],
+    "dtype": "float32"
+  },
+  "b3_se2_w": {
+    "offset": 522220,
+    "length": 2592,
+    "shape": [
+      72,
+      9
+    ],
+    "dtype": "float32"
+  },
+  "b3_se2_b": {
+    "offset": 524812,
+    "length": 288,
+    "shape": [
+      72
+    ],
+    "dtype": "float32"
+  },
+  "fc_proj_w": {
+    "offset": 525100,
+    "length": 92160,
+    "shape": [
+      160,
+      144
+    ],
+    "dtype": "float32"
+  },
+  "fc_proj_b": {
+    "offset": 617260,
+    "length": 640,
+    "shape": [
+      160
+    ],
+    "dtype": "float32"
+  },
+  "raw_emb_w": {
+    "offset": 617900,
+    "length": 81920,
+    "shape": [
+      128,
+      160
+    ],
+    "dtype": "float32"
+  },
+  "raw_emb_b": {
+    "offset": 699820,
+    "length": 512,
+    "shape": [
+      128
+    ],
+    "dtype": "float32"
+  }
+}

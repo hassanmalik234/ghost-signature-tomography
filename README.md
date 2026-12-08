@@ -35,6 +35,8 @@ ANN_DL PROJECT/
 ├── ghost_complete_standalone.py # Single-file self-contained executable ML + CLI suite
 ├── GHOST_ANN_DL_Presentation.pptx # 13-slide widescreen project presentation with figures
 ├── GHOST_Viva_Preparation_Guide.docx # Bullet-point Viva guide & Top 25 Q&As
+├── export_static_site.py    # Fold Conv+BN weights & export static site assets (docs/)
+├── deploy_hf.py             # Deploy Static (or Docker) Space to Hugging Face Spaces
 ├── web_app.py               # FastAPI web server & REST API for GHOST Web Studio
 ├── main.py                  # PySide6 desktop GUI entry point
 ├── train_baseline.py        # CLI training, EER calibration & artifact generator
@@ -45,9 +47,15 @@ ANN_DL PROJECT/
 ├── requirements.txt         # Full dependencies (Desktop + Web)
 ├── requirements-web.txt     # Lightweight headless dependencies for cloud deploy
 ├── web/
-│   ├── index.html           # GHOST Web Studio SPA
+│   ├── index.html           # GHOST Web Studio SPA (FastAPI-backed)
 │   ├── styles.css           # Dark-slate forensic theme
 │   └── app.js               # HTML5 Pointer drawing pads & high-DPI Canvas charts
+├── docs/                    # 100% client-side static site (HF Static Space & GitHub Pages)
+│   ├── index.html
+│   ├── styles.css
+│   ├── ghost_engine.js      # Pure-JS ResNet-SE inference, Otsu preprocessing & Grad-CAM
+│   ├── app.js
+│   └── assets/              # Folded weights.bin (684 KB), manifest & precomputed analytics
 ├── ghost/
 │   ├── config.py            # Paths, tensor geometry, ModelConfig
 │   ├── preprocess.py        # Otsu ink segmentation, normalization, graphometrics
@@ -125,21 +133,27 @@ All exact training (`740` pairs / `37` signers), unseen-signer validation (`220`
 
 ---
 
-## Sharing & Free Cloud Deployment
+## Live Public Websites (100% Free, Zero Server Needed)
 
-Because [web_app.py](web_app.py) is packaged with [Dockerfile](Dockerfile) and [requirements-web.txt](requirements-web.txt) (no Qt/GUI dependencies), you can share a live public URL for free:
+Both live links run the exact trained **ResNet-SE Siamese neural network (`176,475` params)**, **Siamese Grad-CAM**, **Otsu preprocessing**, **Graphometrics**, and **1:N Signer Vault** directly inside your browser:
 
-### Option A: Hugging Face Spaces (Free, Docker SDK)
+- **Hugging Face Space (Live):** https://huggingface.co/spaces/hassan-malik-59610/ghost-signature-tomography
+- **Hugging Face Direct Web App:** https://hassan-malik-59610-ghost-signature-tomography.hf.space
+- **GitHub Pages (Live from `docs/`):** https://hassanmalik234.github.io/ghost-signature-tomography/
 
-1. Go to [https://huggingface.co/new-space](https://huggingface.co/new-space).
-2. Choose a Space name (e.g., `ghost-signature-tomography`) and select **Docker** as the Space SDK (**Blank** template).
-3. Push this repository (or upload/connect via GitHub) so `Dockerfile`, `web_app.py`, `web/`, `ghost/`, `artifacts/`, `vault/`, and `requirements-web.txt` are at the Space root.
-4. Hugging Face Spaces automatically builds [Dockerfile](Dockerfile) on port `7860` and gives you a shareable public URL (`https://huggingface.co/spaces/<your-username>/<space-name>`).
+---
 
-### Option B: Render.com (Free Docker Web Service)
+## Sharing & Cloud Deployment
 
-1. Go to [https://dashboard.render.com](https://dashboard.render.com) and select **New → Blueprint** (or **New → Web Service**).
-2. Connect your GitHub repository — Render automatically detects [render.yaml](render.yaml) and [Dockerfile](Dockerfile) and exposes `/api/health` for health checks.
+### Option A: Free Static Hosting (Hugging Face Static Space & GitHub Pages)
+
+1. Run `python export_static_site.py` to fold Conv2D + BatchNorm weights into [docs/assets/weights.bin](docs/assets/weights.bin) (`683.9 KB`, verified `8.94e-08` parity vs TensorFlow).
+2. Run `python deploy_hf.py` to publish [docs/](docs/) to a free Hugging Face Static Space, and serve `main:/docs` via GitHub Pages.
+
+### Option B: FastAPI + Docker Server (Local / Render / Hugging Face PRO)
+
+1. Double-click [run_web.bat](run_web.bat) for local FastAPI hosting at `http://127.0.0.1:7860`.
+2. Or deploy [Dockerfile](Dockerfile) / [render.yaml](render.yaml) on any Docker host exposing port `7860`.
 
 ---
 
